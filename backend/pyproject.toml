@@ -1,0 +1,27 @@
+[project]
+name = "django-demo-backend"
+version = "0.1.0"
+description = "Django + DRF backend template for prototyping and plugin experiments"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.2,<6.0",
+    "django-cors-headers>=4.7",
+    "django-environ>=0.12",
+    "djangorestframework>=3.16",
+    "djangorestframework-simplejwt>=5.5",
+    "drf-spectacular>=0.28",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.11",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = []

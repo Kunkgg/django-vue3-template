@@ -1,0 +1,54 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { tokenStorage } from '@/api/http'
+import MainLayout from '@/layouts/MainLayout.vue'
+import LoginView from '@/views/LoginView.vue'
+import NotesView from '@/views/NotesView.vue'
+import PlaygroundView from '@/views/PlaygroundView.vue'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+      meta: { title: '登录', public: true },
+    },
+    {
+      path: '/',
+      component: MainLayout,
+      redirect: '/notes',
+      children: [
+        {
+          path: 'notes',
+          name: 'notes',
+          component: NotesView,
+          meta: { title: '实验笔记' },
+        },
+        {
+          path: 'playground',
+          name: 'playground',
+          component: PlaygroundView,
+          meta: { title: 'Playground 实验区' },
+        },
+      ],
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/notes',
+    },
+  ],
+})
+
+router.beforeEach((to) => {
+  const hasToken = Boolean(tokenStorage.getAccess())
+  if (!to.meta.public && !hasToken) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.name === 'login' && hasToken) {
+    return { name: 'notes' }
+  }
+  return true
+})
+
+export default router
