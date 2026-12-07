@@ -4,6 +4,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 import LoginView from '@/views/LoginView.vue'
 import NotesView from '@/views/NotesView.vue'
 import PlaygroundView from '@/views/PlaygroundView.vue'
+import BuildCheckView from '@/views/BuildCheckView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,6 +25,12 @@ const router = createRouter({
           name: 'notes',
           component: NotesView,
           meta: { title: '实验笔记' },
+        },
+        {
+          path: 'build-check',
+          name: 'build-check',
+          component: BuildCheckView,
+          meta: { title: '工程配置管理' },
         },
         {
           path: 'playground',

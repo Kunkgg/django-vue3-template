@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     # Local apps
     "apps.accounts",
     "apps.notes",
+    "apps.build_check",
 ]
 
 MIDDLEWARE = [

@@ -76,12 +76,18 @@ http.interceptors.response.use(
       }
     }
 
-    const detail =
-      error.response?.data?.detail ||
-      (typeof error.response?.data === 'string' ? error.response.data : null) ||
-      error.message ||
-      '请求失败'
-    ElMessage.error(detail)
+    const data = error.response?.data
+    let detail = data?.detail || (typeof data === 'string' ? data : null)
+    if (!detail && data && typeof data === 'object') {
+      const firstKey = Object.keys(data)[0]
+      const firstVal = data[firstKey]
+      if (Array.isArray(firstVal) && firstVal.length > 0) {
+        detail = String(firstVal[0])
+      } else if (typeof firstVal === 'string') {
+        detail = firstVal
+      }
+    }
+    ElMessage.error(detail || error.message || '请求失败')
     return Promise.reject(error)
   },
 )

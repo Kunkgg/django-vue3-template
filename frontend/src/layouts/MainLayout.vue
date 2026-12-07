@@ -17,6 +17,10 @@
           <el-icon><Document /></el-icon>
           <span>实验笔记</span>
         </el-menu-item>
+        <el-menu-item index="/build-check">
+          <el-icon><Setting /></el-icon>
+          <span>工程配置管理</span>
+        </el-menu-item>
         <el-menu-item index="/playground">
           <el-icon><MagicStick /></el-icon>
           <span>Playground</span>
