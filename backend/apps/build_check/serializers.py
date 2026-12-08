@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Group, Project, WhiteListRule
+from .models import Group, Issue, Project, Summary, WhiteListRule
 
 
 class GroupSerializer(serializers.ModelSerializer):
@@ -118,3 +118,48 @@ class BatchBindProjectsSerializer(serializers.Serializer):
         allow_empty=False,
     )
     mode = serializers.ChoiceField(choices=MODE_CHOICES, default="add")
+
+
+class SummaryItemSerializer(serializers.ModelSerializer):
+    total_issue_count = serializers.IntegerField(read_only=True, default=0)
+    filtered_issue_count = serializers.IntegerField(read_only=True, default=0)
+    active_issue_count = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = Summary
+        fields = (
+            "id",
+            "project",
+            "start_time",
+            "url",
+            "active_issue_count",
+            "filtered_issue_count",
+            "total_issue_count",
+        )
+
+
+class IssueDetailSerializer(serializers.ModelSerializer):
+    is_whitelisted = serializers.BooleanField(read_only=True, default=False)
+
+    class Meta:
+        model = Issue
+        fields = (
+            "id",
+            "summary",
+            "file_path",
+            "src",
+            "rule_name",
+            "is_whitelisted",
+        )
+
+
+class ProjectAlertOverviewSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    project_name = serializers.CharField()
+    branch_name = serializers.CharField()
+    group = serializers.IntegerField()
+    group_detail = GroupBriefSerializer()
+    latest_summary = SummaryItemSerializer(allow_null=True)
+    active_issue_count = serializers.IntegerField(allow_null=True)
+    filtered_issue_count = serializers.IntegerField(allow_null=True)
+    total_issue_count = serializers.IntegerField(allow_null=True)

@@ -34,6 +34,17 @@ export const buildCheckApi = {
     batchBindRules(payload) {
       return http.post('/build-check/projects/batch-bind-rules/', payload)
     },
+    summaries(projectId, params = {}) {
+      return http.get(`/build-check/projects/${projectId}/summaries/`, { params })
+    },
+  },
+  alerts: {
+    overview(params = {}) {
+      return http.get('/build-check/alerts/', { params })
+    },
+    summaryIssues(summaryId, params = {}) {
+      return http.get(`/build-check/summaries/${summaryId}/issues/`, { params })
+    },
   },
   whitelistRules: {
     list(params = {}) {

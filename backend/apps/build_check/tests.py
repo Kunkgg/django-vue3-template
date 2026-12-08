@@ -1,9 +1,13 @@
+from io import StringIO
+
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from .client import get_issues, get_summary
 from .models import Group, Issue, Project, Summary, WhiteListRule
 
 User = get_user_model()
@@ -201,3 +205,138 @@ class BuildCheckApiTests(APITestCase):
         project.delete()
         self.assertEqual(Summary.objects.count(), 0)
         self.assertEqual(Issue.objects.count(), 0)
+
+    def test_mock_client_and_sync_command_filters(self):
+        summary_dict = get_summary("demo-svc", "main")
+        self.assertIsInstance(summary_dict, dict)
+        self.assertIn("start_time", summary_dict)
+        self.assertIn("url", summary_dict)
+
+        issues_list = get_issues("demo-svc", "main")
+        self.assertIsInstance(issues_list, list)
+        self.assertGreater(len(issues_list), 0)
+        self.assertTrue({"file_path", "src", "rule_name"}.issubset(issues_list[0].keys()))
+
+        g_v5 = Group.objects.create(group_name="core", search_version="V5.0", c_version="C10")
+        g_v6 = Group.objects.create(group_name="gw", search_version="V6.0", c_version="C01")
+        p1 = Project.objects.create(group=g_v5, project_name="core-a", branch_name="main")
+        p2 = Project.objects.create(group=g_v5, project_name="core-b", branch_name="dev")
+        p3 = Project.objects.create(group=g_v6, project_name="gw-a", branch_name="main")
+
+        # Filter by search_version
+        out = StringIO()
+        call_command("sync_build_check", search_version="V5.0", stdout=out)
+        self.assertEqual(Summary.objects.filter(project__in=[p1, p2]).count(), 2)
+        self.assertEqual(Summary.objects.filter(project=p3).count(), 0)
+        self.assertGreater(Issue.objects.count(), 0)
+
+        # Filter by project_id
+        call_command("sync_build_check", project_id=[p3.id], stdout=StringIO())
+        self.assertEqual(Summary.objects.filter(project=p3).count(), 1)
+
+        # Combined filter (search_version + project_id)
+        call_command(
+            "sync_build_check",
+            search_version="V5.0",
+            project_id=[p1.id],
+            stdout=StringIO(),
+        )
+        self.assertEqual(Summary.objects.filter(project=p1).count(), 2)
+        self.assertEqual(Summary.objects.filter(project=p2).count(), 1)
+
+    def test_alert_overview_history_and_drilldown_with_whitelist_filtering(self):
+        self._authenticate()
+        g1 = Group.objects.create(group_name="core-kernel", search_version="V5.0", c_version="C10")
+        p1 = Project.objects.create(group=g1, project_name="kernel-a", branch_name="main")
+        p2 = Project.objects.create(group=g1, project_name="kernel-b", branch_name="dev")
+
+        # Bind 2 whitelist rules: one matches by rule_name, one matches by rule_id
+        r1 = WhiteListRule.objects.create(rule_id="BC-001", rule_name="允许动态库路径")
+        r2 = WhiteListRule.objects.create(rule_id="BC-002", rule_name="其他名称")
+        p1.white_list_rules.add(r1, r2)
+
+        now = timezone.now()
+        older_summary = Summary.objects.create(
+            project=p1,
+            start_time=now - timezone.timedelta(hours=2),
+            url="https://codecheck.example.com/r/old",
+        )
+        Issue.objects.create(
+            summary=older_summary,
+            file_path="a.c",
+            src="int x;",
+            rule_name="未豁免旧告警",
+        )
+
+        latest_summary = Summary.objects.create(
+            project=p1,
+            start_time=now,
+            url="https://codecheck.example.com/r/new",
+        )
+        Issue.objects.bulk_create(
+            [
+                Issue(summary=latest_summary, file_path="f1.c", src="s1", rule_name="有效告警A"),
+                Issue(summary=latest_summary, file_path="f2.c", src="s2", rule_name="有效告警B"),
+                Issue(
+                    summary=latest_summary,
+                    file_path="f3.c",
+                    src="s3",
+                    rule_name="允许动态库路径",
+                ),
+                Issue(summary=latest_summary, file_path="f4.c", src="s4", rule_name="BC-002"),
+            ]
+        )
+
+        # 1. Alert overview includes both scanned (p1) and unscanned (p2)
+        overview_resp = self.client.get(reverse("build-check-alert-overview"))
+        self.assertEqual(overview_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(overview_resp.data["count"], 2)
+        by_id = {row["id"]: row for row in overview_resp.data["results"]}
+        self.assertEqual(by_id[p1.id]["active_issue_count"], 2)
+        self.assertEqual(by_id[p1.id]["filtered_issue_count"], 2)
+        self.assertEqual(by_id[p1.id]["total_issue_count"], 4)
+        self.assertEqual(by_id[p1.id]["latest_summary"]["id"], latest_summary.id)
+        self.assertIsNone(by_id[p2.id]["latest_summary"])
+        self.assertIsNone(by_id[p2.id]["active_issue_count"])
+
+        # 2. only_with_alerts=true excludes unscanned project p2
+        only_resp = self.client.get(
+            reverse("build-check-alert-overview"),
+            {"only_with_alerts": "true", "c_version": "C10"},
+        )
+        self.assertEqual(only_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(only_resp.data["count"], 1)
+        self.assertEqual(only_resp.data["results"][0]["id"], p1.id)
+
+        # 3. Project scan history returns newest first with counts
+        hist_resp = self.client.get(reverse("build-check-project-summaries", args=[p1.id]))
+        self.assertEqual(hist_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(hist_resp.data["count"], 2)
+        self.assertEqual(hist_resp.data["results"][0]["id"], latest_summary.id)
+        self.assertEqual(hist_resp.data["results"][0]["active_issue_count"], 2)
+        self.assertEqual(hist_resp.data["results"][1]["id"], older_summary.id)
+        self.assertEqual(hist_resp.data["results"][1]["active_issue_count"], 1)
+
+        # 4. Drill-down issues: active / filtered / all
+        active_resp = self.client.get(
+            reverse("build-check-summary-issues", args=[latest_summary.id])
+        )
+        self.assertEqual(active_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(active_resp.data["counts"], {"active": 2, "filtered": 2, "total": 4})
+        self.assertEqual(len(active_resp.data["results"]), 2)
+        self.assertTrue(all(not item["is_whitelisted"] for item in active_resp.data["results"]))
+
+        filtered_resp = self.client.get(
+            reverse("build-check-summary-issues", args=[latest_summary.id]),
+            {"status": "filtered"},
+        )
+        self.assertEqual(filtered_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(filtered_resp.data["results"]), 2)
+        self.assertTrue(all(item["is_whitelisted"] for item in filtered_resp.data["results"]))
+
+        all_resp = self.client.get(
+            reverse("build-check-summary-issues", args=[latest_summary.id]),
+            {"status": "all", "search": "f1.c"},
+        )
+        self.assertEqual(all_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(all_resp.data["count"], 1)

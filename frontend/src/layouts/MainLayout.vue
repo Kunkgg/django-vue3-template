@@ -21,6 +21,10 @@
           <el-icon><Setting /></el-icon>
           <span>工程配置管理</span>
         </el-menu-item>
+        <el-menu-item index="/build-check/alerts">
+          <el-icon><Warning /></el-icon>
+          <span>告警查询</span>
+        </el-menu-item>
         <el-menu-item index="/playground">
           <el-icon><MagicStick /></el-icon>
           <span>Playground</span>

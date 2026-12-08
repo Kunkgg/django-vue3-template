@@ -5,6 +5,7 @@ import LoginView from '@/views/LoginView.vue'
 import NotesView from '@/views/NotesView.vue'
 import PlaygroundView from '@/views/PlaygroundView.vue'
 import BuildCheckView from '@/views/BuildCheckView.vue'
+import AlertQueryView from '@/views/AlertQueryView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -31,6 +32,12 @@ const router = createRouter({
           name: 'build-check',
           component: BuildCheckView,
           meta: { title: '工程配置管理' },
+        },
+        {
+          path: 'build-check/alerts',
+          name: 'build-check-alerts',
+          component: AlertQueryView,
+          meta: { title: '告警查询' },
         },
         {
           path: 'playground',
