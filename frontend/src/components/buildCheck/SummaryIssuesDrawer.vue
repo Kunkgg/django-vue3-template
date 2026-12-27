@@ -29,15 +29,9 @@
 
     <div class="drawer-toolbar">
       <el-radio-group v-model="statusFilter" size="default" @change="handleStatusChange">
-        <el-radio-button value="active">
-          有效告警（{{ counts.active }}）
-        </el-radio-button>
-        <el-radio-button value="filtered">
-          白名单已过滤（{{ counts.filtered }}）
-        </el-radio-button>
-        <el-radio-button value="all">
-          全部（{{ counts.total }}）
-        </el-radio-button>
+        <el-radio-button value="active"> 有效告警（{{ counts.active }}） </el-radio-button>
+        <el-radio-button value="filtered"> 白名单已过滤（{{ counts.filtered }}） </el-radio-button>
+        <el-radio-button value="all"> 全部（{{ counts.total }}） </el-radio-button>
       </el-radio-group>
 
       <div class="filters">

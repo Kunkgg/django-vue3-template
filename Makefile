@@ -1,4 +1,4 @@
-.PHONY: help setup backend frontend dev migrate makemigrations seed test lint format typecheck
+.PHONY: help setup backend frontend dev migrate makemigrations seed test lint format typecheck pre-commit-install pre-commit
 
 help:
 	@echo "Available commands:"
@@ -13,6 +13,8 @@ help:
 	@echo "  make lint            - Run Ruff linter on backend"
 	@echo "  make format          - Format backend code with Ruff"
 	@echo "  make typecheck       - Run ty type checker on backend"
+	@echo "  make pre-commit-install - Install git pre-commit hooks"
+	@echo "  make pre-commit      - Run all pre-commit hooks on all files"
 
 setup:
 	@test -f backend/.env || cp backend/.env.example backend/.env
@@ -20,6 +22,7 @@ setup:
 	cd backend && uv run python manage.py migrate
 	cd backend && uv run python manage.py seed_demo
 	cd frontend && npm install
+	cd backend && uv run pre-commit install
 
 backend:
 	cd backend && uv run python manage.py runserver 127.0.0.1:8000
@@ -54,3 +57,9 @@ format:
 
 typecheck:
 	cd backend && uv run ty check
+
+pre-commit-install:
+	cd backend && uv run pre-commit install
+
+pre-commit:
+	cd backend && uv run pre-commit run --all-files

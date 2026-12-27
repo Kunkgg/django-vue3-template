@@ -82,5 +82,6 @@ make test       # 运行后端单元测试
 make lint       # 运行 Ruff 检查
 make format     # 使用 Ruff 格式化后端代码
 make typecheck  # 运行 ty 类型检查
+make pre-commit # 手动全量运行 pre-commit 钩子
 make seed       # 重新执行幂等演示数据填充
 ```

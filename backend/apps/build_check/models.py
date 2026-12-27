@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.db import models
 
 
@@ -70,6 +72,11 @@ class Project(models.Model):
 
 
 class Summary(models.Model):
+    if TYPE_CHECKING:
+        total_issue_count: int
+        filtered_issue_count: int
+        active_issue_count: int
+
     project = models.ForeignKey(
         Project,
         on_delete=models.CASCADE,

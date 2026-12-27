@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
@@ -9,6 +11,8 @@ User = get_user_model()
 
 
 class TemplateApiTests(APITestCase):
+    client: Any
+
     def setUp(self):
         self.username = "tester"
         self.password = "testpass123"

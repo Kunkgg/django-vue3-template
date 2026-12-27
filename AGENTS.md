@@ -30,5 +30,6 @@
 
 - 后端测试：`make test`
 - 后端代码检查与格式化：`make lint` / `make format`（Ruff，行宽 100）、`make typecheck`（ty）
-- 前端构建检查：`cd frontend && npm run build`
+- 前端检查与构建：`cd frontend && npm run lint && npm run build`
+- Git pre-commit 钩子：`make pre-commit`（提交时自动检查后端 Ruff/ty 与前端 ESLint/Prettier）
 - 常用开发命令：`make dev`（前后端同时启动，演示账号 `admin` / `admin123`）、`make seed`

@@ -24,8 +24,7 @@ DEMO_NOTES = [
     {
         "title": "前端 Playground 使用提示",
         "content": (
-            "切换到左侧 Playground 菜单，"
-            "即可在空白页面中直接测试 Element Plus 组件或新的前端库。"
+            "切换到左侧 Playground 菜单，即可在空白页面中直接测试 Element Plus 组件或新的前端库。"
         ),
         "tag": "prototype",
         "is_pinned": False,

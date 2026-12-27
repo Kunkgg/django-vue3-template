@@ -1,10 +1,12 @@
 from collections import defaultdict
+from typing import cast
 
 from django.db import transaction
 from django.db.models import Count, F, OuterRef, ProtectedError, Q, Subquery
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -31,9 +33,10 @@ class GroupViewSet(viewsets.ModelViewSet):
         qs = Group.objects.annotate(project_count=Count("projects", distinct=True)).order_by(
             "group_name", "search_version", "c_version", "id"
         )
-        search = self.request.query_params.get("search", "").strip()
-        search_version = self.request.query_params.get("search_version", "").strip()
-        c_version = self.request.query_params.get("c_version", "").strip()
+        request = cast(Request, self.request)
+        search = request.query_params.get("search", "").strip()
+        search_version = request.query_params.get("search_version", "").strip()
+        c_version = request.query_params.get("c_version", "").strip()
         if search:
             qs = qs.filter(
                 Q(group_name__icontains=search)
@@ -76,11 +79,12 @@ class ProjectViewSet(viewsets.ModelViewSet):
             .annotate(white_list_rule_count=Count("white_list_rules", distinct=True))
             .order_by("id")
         )
-        search = self.request.query_params.get("search", "").strip()
-        group_id = self.request.query_params.get("group", "").strip()
-        search_version = self.request.query_params.get("search_version", "").strip()
-        c_version = self.request.query_params.get("c_version", "").strip()
-        rule_id = self.request.query_params.get("rule", "").strip()
+        request = cast(Request, self.request)
+        search = request.query_params.get("search", "").strip()
+        group_id = request.query_params.get("group", "").strip()
+        search_version = request.query_params.get("search_version", "").strip()
+        c_version = request.query_params.get("c_version", "").strip()
+        rule_id = request.query_params.get("rule", "").strip()
 
         if search:
             qs = qs.filter(
@@ -191,8 +195,9 @@ class WhiteListRuleViewSet(viewsets.ModelViewSet):
         qs = WhiteListRule.objects.annotate(
             project_count=Count("projects", distinct=True)
         ).order_by("-update_at", "-id")
-        search = self.request.query_params.get("search", "").strip()
-        project_id = self.request.query_params.get("project", "").strip()
+        request = cast(Request, self.request)
+        search = request.query_params.get("search", "").strip()
+        project_id = request.query_params.get("project", "").strip()
         if search:
             qs = qs.filter(
                 Q(rule_id__icontains=search)
@@ -256,7 +261,9 @@ class WhiteListRuleViewSet(viewsets.ModelViewSet):
 
 
 def _build_alert_rows(projects: list[Project]) -> list[dict]:
-    summary_ids = [p.latest_summary_id for p in projects if p.latest_summary_id]
+    summary_ids = [
+        sid for p in projects if (sid := getattr(p, "latest_summary_id", None)) is not None
+    ]
     summaries_map = {s.id: s for s in Summary.objects.filter(id__in=summary_ids)}
     issues_by_summary: dict[int, list[str]] = defaultdict(list)
     if summary_ids:
@@ -267,7 +274,7 @@ def _build_alert_rows(projects: list[Project]) -> list[dict]:
 
     rows = []
     for project in projects:
-        sid = project.latest_summary_id
+        sid = getattr(project, "latest_summary_id", None)
         summary = summaries_map.get(sid) if sid else None
         if summary is None:
             rows.append(
@@ -401,9 +408,7 @@ class SummaryIssuesView(APIView):
             qs = base_qs
         else:
             status_filter = "active"
-            qs = (
-                base_qs.exclude(rule_name__in=whitelist_tokens) if whitelist_tokens else base_qs
-            )
+            qs = base_qs.exclude(rule_name__in=whitelist_tokens) if whitelist_tokens else base_qs
 
         search = request.query_params.get("search", "").strip()
         rule_name = request.query_params.get("rule_name", "").strip()

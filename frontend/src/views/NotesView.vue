@@ -80,7 +80,12 @@
         <el-switch v-model="form.is_pinned" />
       </el-form-item>
       <el-form-item label="内容" prop="content">
-        <el-input v-model="form.content" type="textarea" :rows="5" placeholder="记录你的实验思路或插件试用结果..." />
+        <el-input
+          v-model="form.content"
+          type="textarea"
+          :rows="5"
+          placeholder="记录你的实验思路或插件试用结果..."
+        />
       </el-form-item>
     </el-form>
     <template #footer>

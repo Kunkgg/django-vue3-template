@@ -20,9 +20,7 @@
         >
           {{ rule.rule_id }} · {{ rule.rule_name }}
         </el-tag>
-        <span v-if="rules.length > 4" class="more-hint">
-          等共 {{ rules.length }} 条规则
-        </span>
+        <span v-if="rules.length > 4" class="more-hint"> 等共 {{ rules.length }} 条规则 </span>
       </div>
 
       <div class="mode-row">
@@ -71,8 +69,16 @@
         <el-button @click="handleSearch">查询</el-button>
       </div>
       <div class="selection-info">
-        <span>已选工程：<strong>{{ selectedIds.size }}</strong> 个</span>
-        <el-button v-if="selectedIds.size > 0" link type="danger" size="small" @click="clearSelection">
+        <span
+          >已选工程：<strong>{{ selectedIds.size }}</strong> 个</span
+        >
+        <el-button
+          v-if="selectedIds.size > 0"
+          link
+          type="danger"
+          size="small"
+          @click="clearSelection"
+        >
           清空已选
         </el-button>
       </div>
@@ -124,9 +130,7 @@
 
     <template #footer>
       <el-button @click="emit('update:modelValue', false)">取消</el-button>
-      <el-button type="primary" :loading="submitting" @click="handleSubmit">
-        确认执行
-      </el-button>
+      <el-button type="primary" :loading="submitting" @click="handleSubmit"> 确认执行 </el-button>
     </template>
   </el-dialog>
 </template>

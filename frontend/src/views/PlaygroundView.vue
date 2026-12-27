@@ -16,7 +16,9 @@
             <el-tag type="success">{{ healthResult.status }}</el-tag>
           </el-descriptions-item>
           <el-descriptions-item label="服务名">{{ healthResult.service }}</el-descriptions-item>
-          <el-descriptions-item label="服务器时间">{{ healthResult.server_time }}</el-descriptions-item>
+          <el-descriptions-item label="服务器时间">{{
+            healthResult.server_time
+          }}</el-descriptions-item>
         </el-descriptions>
       </div>
       <el-empty v-else description="点击右上角按钮测试前后端代理连通性" :image-size="60" />

@@ -6,7 +6,7 @@ from django.utils import timezone
 MOCK_ISSUE_TEMPLATES = [
     (
         "build/CMakeLists.txt",
-        "set(CMAKE_CXX_FLAGS \"${CMAKE_CXX_FLAGS} -O2 -Wno-error\")",
+        'set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wno-error")',
         "构建规范豁免规则 #01",
     ),
     (
@@ -21,7 +21,7 @@ MOCK_ISSUE_TEMPLATES = [
     ),
     (
         "src/module/BUILD.gn",
-        "cflags_cc = [ \"-fno-stack-protector\" ]",
+        'cflags_cc = [ "-fno-stack-protector" ]',
         "构建规范豁免规则 #04",
     ),
     (

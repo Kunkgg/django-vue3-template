@@ -1,5 +1,8 @@
+from typing import cast
+
 from django.db.models import Q
 from rest_framework import viewsets
+from rest_framework.request import Request
 
 from .models import Note
 from .serializers import NoteSerializer
@@ -9,9 +12,10 @@ class NoteViewSet(viewsets.ModelViewSet):
     serializer_class = NoteSerializer
 
     def get_queryset(self):
-        qs = Note.objects.select_related("author").filter(author=self.request.user)
-        search = self.request.query_params.get("search", "").strip()
-        tag = self.request.query_params.get("tag", "").strip()
+        request = cast(Request, self.request)
+        qs = Note.objects.select_related("author").filter(author=request.user)
+        search = request.query_params.get("search", "").strip()
+        tag = request.query_params.get("tag", "").strip()
         if search:
             qs = qs.filter(Q(title__icontains=search) | Q(content__icontains=search))
         if tag:

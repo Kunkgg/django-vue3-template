@@ -41,13 +41,7 @@
       </el-table-column>
       <el-table-column label="扫描报告" width="110" align="center">
         <template #default="{ row }">
-          <el-link
-            v-if="row.url"
-            :href="row.url"
-            target="_blank"
-            type="primary"
-            :underline="false"
-          >
+          <el-link v-if="row.url" :href="row.url" target="_blank" type="primary" :underline="false">
             报告 ↗
           </el-link>
           <span v-else>-</span>

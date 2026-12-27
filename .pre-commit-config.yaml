@@ -1,0 +1,49 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check (backend)
+        entry: uv run --project backend ruff check --config backend/pyproject.toml --fix
+        language: system
+        files: ^backend/.*\.py$
+        exclude: /migrations/
+
+      - id: ruff-format
+        name: ruff format (backend)
+        entry: uv run --project backend ruff format --config backend/pyproject.toml
+        language: system
+        files: ^backend/.*\.py$
+        exclude: /migrations/
+
+      - id: ty-check
+        name: ty check (backend)
+        entry: uv run --directory backend ty check
+        language: system
+        files: ^backend/.*\.py$
+        exclude: /migrations/
+        pass_filenames: false
+
+      - id: frontend-eslint
+        name: eslint (frontend)
+        entry: frontend/node_modules/.bin/eslint --config frontend/eslint.config.js --fix
+        language: system
+        files: ^frontend/.*\.(js|mjs|cjs|vue)$
+        exclude: ^frontend/(dist|node_modules)/
+
+      - id: frontend-prettier
+        name: prettier (frontend)
+        entry: frontend/node_modules/.bin/prettier --config frontend/.prettierrc.json --ignore-path frontend/.prettierignore --write
+        language: system
+        files: ^frontend/.*\.(js|mjs|cjs|vue|css|json|html)$
+        exclude: ^frontend/(dist|node_modules|package-lock\.json)

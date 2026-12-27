@@ -6,5 +6,8 @@ from .models import User
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    fieldsets = BaseUserAdmin.fieldsets + (("扩展信息", {"fields": ("nickname", "bio")}),)
+    fieldsets = (
+        *(BaseUserAdmin.fieldsets or ()),
+        ("扩展信息", {"fields": ("nickname", "bio")}),
+    )
     list_display = ("username", "nickname", "email", "is_staff", "is_active")

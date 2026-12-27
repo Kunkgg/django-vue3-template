@@ -1,4 +1,6 @@
+from datetime import timedelta
 from io import StringIO
+from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
@@ -14,6 +16,8 @@ User = get_user_model()
 
 
 class BuildCheckApiTests(APITestCase):
+    client: Any
+
     def setUp(self):
         self.user = User.objects.create_user(
             username="bc_tester",
@@ -199,8 +203,8 @@ class BuildCheckApiTests(APITestCase):
             src="set(CMAKE_CXX_FLAGS ...)",
             rule_name="BC-101",
         )
-        self.assertEqual(project.summaries.count(), 1)
-        self.assertEqual(summary.issues.count(), 1)
+        self.assertEqual(Summary.objects.filter(project=project).count(), 1)
+        self.assertEqual(Issue.objects.filter(summary=summary).count(), 1)
 
         project.delete()
         self.assertEqual(Summary.objects.count(), 0)
@@ -258,7 +262,7 @@ class BuildCheckApiTests(APITestCase):
         now = timezone.now()
         older_summary = Summary.objects.create(
             project=p1,
-            start_time=now - timezone.timedelta(hours=2),
+            start_time=now - timedelta(hours=2),
             url="https://codecheck.example.com/r/old",
         )
         Issue.objects.create(
