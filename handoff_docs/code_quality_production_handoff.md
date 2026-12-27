@@ -4,6 +4,13 @@
 > **参考原型仓库**：本仓库（`backend/apps/code_quality/` + `frontend/src/views/CodeQualityProjectsView.vue` + `frontend/src/views/RuleBaseView.vue`）
 > **核心目标**：在不改动生产库既有表结构的前提下，将原型中已验证通过的「Code Quality 工程配置管理」与「基线规则管理」前后端功能，安全、规范地重新实现并适配到公司生产环境中。
 
+> [!WARNING]
+> **重要前提：原型中的表名与字段名仅供参考，可能与生产环境存在差异！**
+> 原型中的表名（如 `tbl_code_quality_project_info`、`tbl_rule_base`、`tbl_summary_group`）和各字段名（如 `auto_id`、`whitebox_rule_set_id`、`new_rule_expire`、`sub_group`、`support_tools` 等）均是基于记忆整理的原型命名，**与公司生产库/生产代码中的实际命名可能不完全一致**（包括拼写、大小写、前缀、字段类型、枚举值、主键名，甚至多出或缺少部分字段）。
+> **实施时一律以公司生产环境的真实表结构（DDL / 现有 Model）为准**：
+> - 在 Step 0 必须先通过搜索生产代码或查看真实 DDL，建立一份完整的**《原型名称 → 生产真实名称映射表》**（涵盖表名、主键、字段名、类型与枚举值）并经人工确认；
+> - 后端 Model、ORM 查询、Serializer、CSV 列头以及前端字段绑定均需按生产真实命名进行适配，**绝不可生搬硬套原型命名**，更不得通过改表来迎合原型。
+
 ---
 
 ## 1. 给 GLM-5.3 Agent 的执行纪律与红线
@@ -30,7 +37,7 @@
 
 | # | 探测项 | 核查内容 | 适配决策 |
 | --- | --- | --- | --- |
-| 1 | 生产库真实 DDL | 检查 `tbl_code_quality_project_info`、`tbl_rule_base`、`tbl_summary_group` 的真实字段名、类型、长度、默认值、`NULL` 约束、主键及现有索引 | 字段定义以生产 DDL 为准；若 `new_rule_expire` 是 `DATE` 或 `VARCHAR` 而非 `DATETIME`，需同步调整时间解析与前端选择器 |
+| 1 | 生产库真实表名与 DDL（最高优先级） | **不要假设原型表名/字段名完全准确**。在生产代码与数据库中定位对应的「工程配置表」「基线规则表」「组件汇总分组表」，核对真实表名、主键名、每个字段的真实名称/类型/长度/默认值/`NULL` 约束/枚举取值，以及生产表中是否存在原型未列出的额外字段 | 输出**《原型 → 生产表名与字段名映射表》**并经人工确认；所有代码严格以生产真实命名为准；若 `new_rule_expire` 为 `DATE` 或 `VARCHAR`、或枚举值不同，需同步适配解析与前端表单 |
 | 2 | 现有 Model 情况 | 搜索生产代码中是否已定义上述三张表的 Django Model | 已有则复用；没有则新建 `managed = False` 的 Model |
 | 3 | 数据库引擎与时区 | 确认是 MySQL / PostgreSQL / 其他，以及 `settings.USE_TZ`（`True` 或 `False`） | 若 `USE_TZ = False`，时间比较统一用 `datetime.now()` / `timezone.now()`（不带 tzinfo），避免 naive/aware 混用报错 |
 | 4 | 后端框架版本 | 确认 Python、Django、DRF 版本及分页/统一响应包装规范（例如是否统一返回 `{code, msg, data}`） | 按生产规范包装响应体与分页字段，前端 `api/codeQuality.js` 同步适配解包逻辑 |
@@ -67,7 +74,10 @@
 
 ---
 
-## 4. 数据模型与字段契约
+## 4. 数据模型与字段契约（原型参考）
+
+> [!NOTE]
+> 以下表名、主键名与字段名仅为**原型参考命名**，用于表达业务语义与表间关系。落地到生产环境时，请严格对照 Step 0 产出的《原型 → 生产表名与字段名映射表》替换为生产真实名称，并妥善处理生产表中多出或不同的字段。
 
 ### 4.1 `tbl_summary_group`（组件汇总分组）
 - `id`: `INT` 主键自增
@@ -263,8 +273,8 @@
 你需要参考交接文档 `handoff_docs/code_quality_production_handoff.md` 以及原型代码，在当前公司生产仓库中重新实现并适配「Code Quality 工程配置管理」与「基线规则管理」前后端功能。
 
 请严格遵守以下工作流程：
-1. 现在**不要修改任何代码**，先执行文档中的「Step 0：生产环境差异探测清单」，检查当前生产仓库的：
-   - `tbl_code_quality_project_info`、`tbl_rule_base`、`tbl_summary_group` 是否已有 Model 或真实 DDL；
+1. 现在**不要修改任何代码**，先执行文档中的「Step 0：生产环境差异探测清单」，重点检查当前生产仓库的：
+   - **真实表名与字段名差异**（原型中的表名和字段名仅为参考，可能与生产不一致）：先定位生产环境对应的工程配置表、基线规则表、组件分组表的现有 Model 或真实 DDL，列出完整的**《原型名称 → 生产真实名称映射表》**（含表名、主键、字段名、类型、枚举值及生产额外字段）；
    - 数据库引擎、`USE_TZ`、Django/DRF 版本、统一响应格式与分页规范、权限体系；
    - 前端框架/UI 库版本、HTTP 封装、路由与菜单注册方式。
 2. 将探测结果整理为《生产环境差异与适配方案》汇报给我，明确哪些地方需要适配（例如 `managed = False`、响应包装、权限类、UI 组件库写法）。
