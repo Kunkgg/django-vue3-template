@@ -78,8 +78,9 @@ make frontend  # http://127.0.0.1:5173
 ## 常用命令
 
 ```bash
-make test     # 运行后端单元测试
-make lint     # 运行 Ruff 检查
-make format   # 使用 Ruff 格式化后端代码
-make seed     # 重新执行幂等演示数据填充
+make test       # 运行后端单元测试
+make lint       # 运行 Ruff 检查
+make format     # 使用 Ruff 格式化后端代码
+make typecheck  # 运行 ty 类型检查
+make seed       # 重新执行幂等演示数据填充
 ```

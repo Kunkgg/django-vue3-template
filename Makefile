@@ -1,4 +1,4 @@
-.PHONY: help setup backend frontend dev migrate makemigrations seed test lint format
+.PHONY: help setup backend frontend dev migrate makemigrations seed test lint format typecheck
 
 help:
 	@echo "Available commands:"
@@ -12,6 +12,7 @@ help:
 	@echo "  make test            - Run Django tests"
 	@echo "  make lint            - Run Ruff linter on backend"
 	@echo "  make format          - Format backend code with Ruff"
+	@echo "  make typecheck       - Run ty type checker on backend"
 
 setup:
 	@test -f backend/.env || cp backend/.env.example backend/.env
@@ -50,3 +51,6 @@ lint:
 format:
 	cd backend && uv run ruff format .
 	cd backend && uv run ruff check --fix .
+
+typecheck:
+	cd backend && uv run ty check

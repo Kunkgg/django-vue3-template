@@ -14,7 +14,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "django-types>=0.25.0",
     "ruff>=0.11",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]
@@ -25,3 +27,9 @@ exclude = ["**/migrations/**"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = []
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+exclude = ["**/migrations/**"]
