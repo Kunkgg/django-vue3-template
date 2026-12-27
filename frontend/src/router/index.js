@@ -6,6 +6,8 @@ import NotesView from '@/views/NotesView.vue'
 import PlaygroundView from '@/views/PlaygroundView.vue'
 import BuildCheckView from '@/views/BuildCheckView.vue'
 import AlertQueryView from '@/views/AlertQueryView.vue'
+import CodeQualityProjectsView from '@/views/CodeQualityProjectsView.vue'
+import RuleBaseView from '@/views/RuleBaseView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -38,6 +40,18 @@ const router = createRouter({
           name: 'build-check-alerts',
           component: AlertQueryView,
           meta: { title: '告警查询' },
+        },
+        {
+          path: 'code-quality/projects',
+          name: 'code-quality-projects',
+          component: CodeQualityProjectsView,
+          meta: { title: 'CQ 工程配置' },
+        },
+        {
+          path: 'code-quality/rules',
+          name: 'code-quality-rules',
+          component: RuleBaseView,
+          meta: { title: '基线规则管理' },
         },
         {
           path: 'playground',

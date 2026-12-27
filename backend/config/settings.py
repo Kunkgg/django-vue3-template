@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.notes",
     "apps.build_check",
+    "apps.code_quality",
 ]
 
 MIDDLEWARE = [

@@ -25,6 +25,14 @@
           <el-icon><Warning /></el-icon>
           <span>告警查询</span>
         </el-menu-item>
+        <el-menu-item index="/code-quality/projects">
+          <el-icon><Collection /></el-icon>
+          <span>CQ 工程配置</span>
+        </el-menu-item>
+        <el-menu-item index="/code-quality/rules">
+          <el-icon><Finished /></el-icon>
+          <span>基线规则管理</span>
+        </el-menu-item>
         <el-menu-item index="/playground">
           <el-icon><MagicStick /></el-icon>
           <span>Playground</span>

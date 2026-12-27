@@ -34,4 +34,5 @@ urlpatterns = [
     path("api/auth/", include("apps.accounts.urls")),
     path("api/notes/", include("apps.notes.urls")),
     path("api/build-check/", include("apps.build_check.urls")),
+    path("api/code-quality/", include("apps.code_quality.urls")),
 ]
