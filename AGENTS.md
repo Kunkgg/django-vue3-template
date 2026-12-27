@@ -9,7 +9,7 @@
 
 ## 项目概览
 
-前后端分离原型模板：
+这是一个前后端分离的 Demo / 原型实验项目：
 - `backend/`：Python (>=3.11) + Django 5.2 + DRF + SimpleJWT + `drf-spectacular`，使用 `uv` 管理依赖。业务应用位于 `backend/apps/`，配置位于 `backend/config/`。
 - `frontend/`：JavaScript + Vue 3 + Vite + Pinia + Vue Router + Element Plus（已全局注册组件与图标），使用 `npm` 管理依赖。
 
