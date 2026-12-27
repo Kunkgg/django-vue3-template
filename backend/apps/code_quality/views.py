@@ -55,6 +55,12 @@ def _param_str(params: Mapping[str, Any], key: str) -> str:
     return str(value).strip()
 
 
+def _distinct_values(qs: QuerySet, field: str) -> list[str]:
+    # Clear Meta.ordering so Django doesn't include PK in SELECT DISTINCT.
+    values = qs.order_by().values_list(field, flat=True).distinct()
+    return sorted({v for v in values if v})
+
+
 def filter_projects_queryset(
     qs: QuerySet[CodeQualityProjectInfo],
     params: Mapping[str, Any],
@@ -256,19 +262,9 @@ class CodeQualityProjectInfoViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="filter-options")
     def filter_options(self, request):
         search_version = request.query_params.get("search_version", "").strip()
-        all_versions = list(
-            dict.fromkeys(
-                list(
-                    CodeQualityProjectInfo.objects.order_by("search_version")
-                    .values_list("search_version", flat=True)
-                    .distinct()
-                )
-                + list(
-                    RuleBase.objects.order_by("search_version")
-                    .values_list("search_version", flat=True)
-                    .distinct()
-                )
-            )
+        all_versions = sorted(
+            set(_distinct_values(CodeQualityProjectInfo.objects.all(), "search_version"))
+            | set(_distinct_values(RuleBase.objects.all(), "search_version"))
         )
         base_qs = CodeQualityProjectInfo.objects.all()
         if search_version:
@@ -293,41 +289,28 @@ class CodeQualityProjectInfoViewSet(viewsets.ModelViewSet):
 
         sub_group_tokens: set[str] = set()
         tool_tokens: set[str] = set()
-        for sg, st in base_qs.values_list("sub_group", "support_tools").distinct():
+        for sg, st in base_qs.order_by().values_list("sub_group", "support_tools").distinct():
             sub_group_tokens.update(split_csv_tokens(sg))
             tool_tokens.update(split_csv_tokens(st))
 
         rule_set_qs = RuleBase.objects.all()
         if search_version:
             rule_set_qs = rule_set_qs.filter(search_version=search_version)
-        available_rule_sets = sorted(
-            set(rule_set_qs.values_list("whitebox_rule_set_id", flat=True).distinct())
-            | set(
-                base_qs.exclude(whitebox_rule_set_id="")
-                .values_list("whitebox_rule_set_id", flat=True)
-                .distinct()
-            )
+        defined_rule_sets = _distinct_values(rule_set_qs, "whitebox_rule_set_id")
+        used_rule_sets = _distinct_values(
+            base_qs.exclude(whitebox_rule_set_id=""), "whitebox_rule_set_id"
         )
+        available_rule_sets = sorted(set(defined_rule_sets) | set(used_rule_sets))
 
         return Response(
             {
-                "search_versions": sorted(v for v in all_versions if v),
-                "group_names": sorted(
-                    v for v in base_qs.values_list("group_name", flat=True).distinct() if v
-                ),
-                "c_versions": sorted(
-                    v for v in base_qs.values_list("c_version", flat=True).distinct() if v
-                ),
-                "source_types": sorted(
-                    v for v in base_qs.values_list("source_type", flat=True).distinct() if v
-                ),
-                "lans": sorted(v for v in base_qs.values_list("lan", flat=True).distinct() if v),
+                "search_versions": all_versions,
+                "group_names": _distinct_values(base_qs, "group_name"),
+                "c_versions": _distinct_values(base_qs, "c_version"),
+                "source_types": _distinct_values(base_qs, "source_type"),
+                "lans": _distinct_values(base_qs, "lan"),
                 "whitebox_rule_set_ids": available_rule_sets,
-                "defined_rule_set_ids": sorted(
-                    v
-                    for v in rule_set_qs.values_list("whitebox_rule_set_id", flat=True).distinct()
-                    if v
-                ),
+                "defined_rule_set_ids": defined_rule_sets,
                 "sub_groups": sorted(sub_group_tokens),
                 "support_tools": sorted(tool_tokens),
                 "summary": {
@@ -548,9 +531,7 @@ class RuleBaseViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="filter-options")
     def filter_options(self, request):
         search_version = request.query_params.get("search_version", "").strip()
-        versions = sorted(
-            v for v in RuleBase.objects.values_list("search_version", flat=True).distinct() if v
-        )
+        versions = _distinct_values(RuleBase.objects.all(), "search_version")
         qs = RuleBase.objects.all()
         if search_version:
             qs = qs.filter(search_version=search_version)

@@ -336,3 +336,27 @@ class CodeQualityApiTests(TestCase):
         self.assertEqual(import_data["error_count"], 0)
         imported = CodeQualityProjectInfo.objects.get(project_name="csv_proj")
         self.assertEqual(imported.group_id, self.group_hert.id)
+
+    def test_filter_options_are_deduplicated(self):
+        proj_resp = self.client.get("/api/code-quality/projects/filter-options/")
+        self.assertEqual(proj_resp.status_code, 200)
+        proj_opts = proj_resp.json()
+        for key in (
+            "search_versions",
+            "group_names",
+            "c_versions",
+            "source_types",
+            "lans",
+            "whitebox_rule_set_ids",
+            "defined_rule_set_ids",
+            "sub_groups",
+            "support_tools",
+        ):
+            self.assertEqual(len(proj_opts[key]), len(set(proj_opts[key])), f"{key} 存在重复项")
+        self.assertEqual(proj_opts["group_names"], ["HERT BBU", "MARP"])
+        self.assertEqual(proj_opts["defined_rule_set_ids"], ["27B_HERT", "27B_PYTHON"])
+
+        rule_resp = self.client.get("/api/code-quality/rules/filter-options/")
+        self.assertEqual(rule_resp.status_code, 200)
+        rule_opts = rule_resp.json()
+        self.assertEqual(rule_opts["search_versions"], ["27B"])

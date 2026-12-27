@@ -294,12 +294,7 @@
             placeholder="如 27B_HERT"
             style="width: 100%"
           >
-            <el-option
-              v-for="rs in ruleSets"
-              :key="`${rs.search_version}-${rs.whitebox_rule_set_id}`"
-              :label="rs.whitebox_rule_set_id"
-              :value="rs.whitebox_rule_set_id"
-            />
+            <el-option v-for="rs in ruleSetNameOptions" :key="rs" :label="rs" :value="rs" />
           </el-select>
         </el-form-item>
         <el-form-item label="规则 ID" prop="rule_id">
@@ -842,6 +837,13 @@ const ruleFormRules = {
   rule_id: [{ required: true, message: '请填写规则 ID', trigger: 'blur' }],
   rule_name: [{ required: true, message: '请填写规则名称', trigger: 'blur' }],
 }
+
+const ruleSetNameOptions = computed(() => {
+  const source = ruleForm.search_version
+    ? ruleSets.value.filter((item) => item.search_version === ruleForm.search_version)
+    : ruleSets.value
+  return Array.from(new Set(source.map((item) => item.whitebox_rule_set_id).filter(Boolean))).sort()
+})
 
 function openCreateRule() {
   editingRuleId.value = null
